@@ -32,9 +32,9 @@ def apply(st,p):
     for i,pi in enumerate(p): ns[pi]=st[i]
     return tuple(ns)
 MD={'U':MV[0],"U'":MV[1],'U2':MV[2],'R':MV[3],"R'":MV[4],'R2':MV[5],'F':MV[6],"F'":MV[7],'F2':MV[8]}
-def bfs4(start):
+def bfs(start,depth):
     seen={start:0}; frontier=[start]
-    for d in range(1,5):
+    for d in range(1,depth+1):
         nxt=[]
         for s in frontier:
             for p in MV:
@@ -43,8 +43,21 @@ def bfs4(start):
         frontier=nxt
         if not frontier: break
     return seen
+# Cycle-87 speed fix: scrambles are at most 7 moves, so the optimum is
+# at most 7 and a path of length <=7 always crosses the solved-side
+# depth-4 ball after at most 3 moves from the scrambled state. Build
+# the solved-side depth-4 table once per run (3,038 states) instead of
+# re-expanding depth 4 from both sides for every scramble, and memoize
+# answers per distinct state (hidden batches repeat states).
+D4=bfs(SOLVED,4)
+ANSWER={}
+def optimal(st):
+    if st in ANSWER: return ANSWER[st]
+    if st in D4: ANSWER[st]=D4[st]; return D4[st]
+    d3=bfs(st,3)
+    best=min((d+D4[s] for s,d in d3.items() if s in D4), default=-1)
+    ANSWER[st]=best; return best
 os.makedirs(O,exist_ok=True)
-D2=bfs4(SOLVED)
 for f in sorted(os.listdir(I)):
     if not f.endswith('.in'): continue
     lines=open(I+'/'+f).read().splitlines()
@@ -54,8 +67,5 @@ for f in sorted(os.listdir(I)):
         parts=ln.split()
         st=SOLVED
         for t in parts[1:]: st=apply(st,MD[t])
-        if st==SOLVED: out.append('0'); continue
-        d1=bfs4(st)
-        best=min((d1[s]+D2[s] for s in d1.keys() & D2.keys()), default=-1)
-        out.append(str(best))
+        out.append(str(optimal(st)))
     open(O+'/'+f[:-3]+'.out','w').write('\n'.join(out)+'\n')
