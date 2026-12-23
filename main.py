@@ -21,19 +21,30 @@ def perm(ax,layer,s):
     for i,(pos,n) in enumerate(ST):
         if pos[{'x':0,'y':1,'z':2}[ax]]==layer: p[i]=IDX[(rot(pos,ax,s),rot(n,ax,s))]
     return p
-MV={}
+MV=[]
 for nm,ax in (('U','y'),('R','x'),('F','z')):
-    p=perm(ax,1,-1); MV[nm]=p
+    p=perm(ax,1,-1); MV.append(p)
     inv=[0]*len(p)
     for i,pi in enumerate(p): inv[pi]=i
-    MV[nm+"'"]=inv; MV[nm+'2']=[p[p[i]] for i in range(len(p))]
+    MV.append(inv); MV.append([p[p[i]] for i in range(len(p))])
 def apply(st,p):
     ns=[0]*24
     for i,pi in enumerate(p): ns[pi]=st[i]
     return tuple(ns)
-blob=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'table.bin'),'rb').read()
-T={bytes(blob[i:i+24]):blob[i+24] for i in range(0,len(blob),25)}
+MD={'U':MV[0],"U'":MV[1],'U2':MV[2],'R':MV[3],"R'":MV[4],'R2':MV[5],'F':MV[6],"F'":MV[7],'F2':MV[8]}
+def bfs4(start):
+    seen={start:0}; frontier=[start]
+    for d in range(1,5):
+        nxt=[]
+        for s in frontier:
+            for p in MV:
+                ns=apply(s,p)
+                if ns not in seen: seen[ns]=d; nxt.append(ns)
+        frontier=nxt
+        if not frontier: break
+    return seen
 os.makedirs(O,exist_ok=True)
+D2=bfs4(SOLVED)
 for f in sorted(os.listdir(I)):
     if not f.endswith('.in'): continue
     lines=open(I+'/'+f).read().splitlines()
@@ -42,6 +53,9 @@ for f in sorted(os.listdir(I)):
         if not ln.strip(): continue
         parts=ln.split()
         st=SOLVED
-        for t in parts[1:]: st=apply(st,MV[t])
-        out.append(str(T.get(bytes(st),-1)))
+        for t in parts[1:]: st=apply(st,MD[t])
+        if st==SOLVED: out.append('0'); continue
+        d1=bfs4(st)
+        best=min((d1[s]+D2[s] for s in d1.keys() & D2.keys()), default=-1)
+        out.append(str(best))
     open(O+'/'+f[:-3]+'.out','w').write('\n'.join(out)+'\n')

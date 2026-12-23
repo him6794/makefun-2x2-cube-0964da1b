@@ -11,15 +11,15 @@ My entry for make.fun's
 ## Approach
 
 Every scramble has at most 7 moves, so the scrambled state is at
-most 7 turns from solved. `main.py` therefore ships a precomputed
-distance table (`table.bin`, 289,896 states) built once by BFS
-from the solved cube over the nine U/R/F moves. The cube is
-modelled as 24 stickers in 3D coordinates; moves are -90 degree
-rotations of the face layer, so `U`, `R` and `F` (and their primes
-and half turns) are exact permutations. Each case applies its
-scramble to the solved state and looks the result up in the table,
-giving the optimal turn count in microseconds. It reads each
-`/input/<id>.in` and writes `/output/<id>.out`, honouring
-`MAKEFUN_INPUT_DIR` / `MAKEFUN_OUTPUT_DIR`. Verified against all
-4 public examples in ~130 ms per file. License: MIT — see
-`LICENSE`.
+most 7 turns from solved. `main.py` solves each case by
+bidirectional BFS: expand from the scrambled state and from the
+solved state (cached once per file) to depth 4 each, then take
+the smallest sum of distances over the states both sides reach —
+a shortest path of length at most 7 always passes through such a
+state. The cube is modelled as 24 stickers in 3D coordinates;
+moves are -90 degree rotations of the face layer, so `U`, `R` and
+`F` (and their primes and half turns) are exact permutations. It
+reads each `/input/<id>.in` and writes `/output/<id>.out`,
+honouring `MAKEFUN_INPUT_DIR` / `MAKEFUN_OUTPUT_DIR`. Verified
+against all 4 public examples; the 122-case practice file solves
+in ~460 ms. License: MIT — see `LICENSE`.
