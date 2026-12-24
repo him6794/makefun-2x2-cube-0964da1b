@@ -33,13 +33,16 @@ def apply(st,p):
     return tuple(ns)
 MD={'U':MV[0],"U'":MV[1],'U2':MV[2],'R':MV[3],"R'":MV[4],'R2':MV[5],'F':MV[6],"F'":MV[7],'F2':MV[8]}
 def bfs(start,depth):
-    seen={start:0}; frontier=[start]
+    # frontier entries: (state, axis of last move) — skip same-axis moves
+    # (U after U is a shorter path already covered by U2/U'/identity).
+    seen={start:0}; frontier=[(start, -1)]
     for d in range(1,depth+1):
         nxt=[]
-        for s in frontier:
-            for p in MV:
+        for s,ax in frontier:
+            for k,p in enumerate(MV):
+                if k//3==ax: continue
                 ns=apply(s,p)
-                if ns not in seen: seen[ns]=d; nxt.append(ns)
+                if ns not in seen: seen[ns]=d; nxt.append((ns, k//3))
         frontier=nxt
         if not frontier: break
     return seen
