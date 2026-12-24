@@ -38,17 +38,21 @@ MD={'U':PAIRS[0],"U'":PAIRS[1],'U2':PAIRS[2],'R':PAIRS[3],"R'":PAIRS[4],'R2':PAI
 # 0/1/2 allow the other two axes' 6 moves (same-axis skip).
 _BY_AXIS=[[(p, k//3) for k,p in enumerate(PAIRS)]]+[[(p, k//3) for k,p in enumerate(PAIRS) if k//3!=ax] for ax in (0,1,2)]
 def bfs(start,depth):
-    # frontier entries: (state, axis of last move) — skip same-axis moves
-    # (U after U is a shorter path already covered by U2/U'/identity).
-    seen={start:0}; frontier=[(start, -1)]
+    seen={start:0}
+    groups={-1:[start]}
     for d in range(1,depth+1):
-        nxt=[]
-        for s,ax in frontier:
+        nxt={}
+        for ax,states in groups.items():
             for p,mx in _BY_AXIS[ax+1]:
-                ns=apply(s,p)
-                if ns not in seen: seen[ns]=d; nxt.append((ns, mx))
-        frontier=nxt
-        if not frontier: break
+                lst=nxt.get(mx)
+                for s in states:
+                    ns=apply(s,p)
+                    if ns not in seen:
+                        seen[ns]=d
+                        if lst is None: lst=nxt[mx]=[ns]
+                        else: lst.append(ns)
+        groups=nxt
+        if not groups: break
     return seen
 # Cycle-87 speed fix: scrambles are at most 7 moves, so the optimum is
 # at most 7 and a path of length <=7 always crosses the solved-side
