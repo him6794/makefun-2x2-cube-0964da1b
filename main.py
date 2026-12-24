@@ -52,13 +52,13 @@ def bfs(start,depth):
 # the solved-side depth-4 table once per run (3,038 states) instead of
 # re-expanding depth 4 from both sides for every scramble, and memoize
 # answers per distinct state (hidden batches repeat states).
-D4=bfs(SOLVED,4)
+D5=bfs(SOLVED,5)
 ANSWER={}
 def optimal(st):
     if st in ANSWER: return ANSWER[st]
-    if st in D4: ANSWER[st]=D4[st]; return D4[st]
-    d3=bfs(st,3)
-    best=min((d+D4[s] for s,d in d3.items() if s in D4), default=-1)
+    if st in D5: ANSWER[st]=D5[st]; return D5[st]
+    d2=bfs(st,2)
+    best=min((d+D5[s] for s,d in d2.items() if s in D5), default=-1)
     ANSWER[st]=best; return best
 os.makedirs(O,exist_ok=True)
 for f in sorted(os.listdir(I)):
