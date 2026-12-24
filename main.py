@@ -34,6 +34,9 @@ def apply(st,pairs):
     for i,pi in pairs: ns[pi]=st[i]
     return tuple(ns)
 MD={'U':PAIRS[0],"U'":PAIRS[1],'U2':PAIRS[2],'R':PAIRS[3],"R'":PAIRS[4],'R2':PAIRS[5],'F':PAIRS[6],"F'":PAIRS[7],'F2':PAIRS[8]}
+# Moves grouped by "previous axis to skip": -1 (start) allows all 9 moves,
+# 0/1/2 allow the other two axes' 6 moves (same-axis skip).
+_BY_AXIS=[[(p, k//3) for k,p in enumerate(PAIRS)]]+[[(p, k//3) for k,p in enumerate(PAIRS) if k//3!=ax] for ax in (0,1,2)]
 def bfs(start,depth):
     # frontier entries: (state, axis of last move) — skip same-axis moves
     # (U after U is a shorter path already covered by U2/U'/identity).
@@ -41,10 +44,9 @@ def bfs(start,depth):
     for d in range(1,depth+1):
         nxt=[]
         for s,ax in frontier:
-            for k,p in enumerate(PAIRS):
-                if k//3==ax: continue
+            for p,mx in _BY_AXIS[ax+1]:
                 ns=apply(s,p)
-                if ns not in seen: seen[ns]=d; nxt.append((ns, k//3))
+                if ns not in seen: seen[ns]=d; nxt.append((ns, mx))
         frontier=nxt
         if not frontier: break
     return seen
