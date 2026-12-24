@@ -27,11 +27,13 @@ for nm,ax in (('U','y'),('R','x'),('F','z')):
     inv=[0]*len(p)
     for i,pi in enumerate(p): inv[pi]=i
     MV.append(inv); MV.append([p[p[i]] for i in range(len(p))])
-def apply(st,p):
+# Pre-zipped (source_index, dest_index) pairs: avoids enumerate() per apply.
+PAIRS=[tuple(enumerate(p)) for p in MV]
+def apply(st,pairs):
     ns=[0]*24
-    for i,pi in enumerate(p): ns[pi]=st[i]
+    for i,pi in pairs: ns[pi]=st[i]
     return tuple(ns)
-MD={'U':MV[0],"U'":MV[1],'U2':MV[2],'R':MV[3],"R'":MV[4],'R2':MV[5],'F':MV[6],"F'":MV[7],'F2':MV[8]}
+MD={'U':PAIRS[0],"U'":PAIRS[1],'U2':PAIRS[2],'R':PAIRS[3],"R'":PAIRS[4],'R2':PAIRS[5],'F':PAIRS[6],"F'":PAIRS[7],'F2':PAIRS[8]}
 def bfs(start,depth):
     # frontier entries: (state, axis of last move) — skip same-axis moves
     # (U after U is a shorter path already covered by U2/U'/identity).
@@ -39,7 +41,7 @@ def bfs(start,depth):
     for d in range(1,depth+1):
         nxt=[]
         for s,ax in frontier:
-            for k,p in enumerate(MV):
+            for k,p in enumerate(PAIRS):
                 if k//3==ax: continue
                 ns=apply(s,p)
                 if ns not in seen: seen[ns]=d; nxt.append((ns, k//3))
